@@ -1,3 +1,6 @@
+# Large package files
+Packages/*.tgz
+
 # Unity generated
 [Ll]ibrary/
 [Tt]emp/
