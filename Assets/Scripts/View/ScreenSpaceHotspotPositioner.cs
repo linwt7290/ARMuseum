@@ -1,9 +1,11 @@
 using UnityEngine;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ARMuseum.View
 {
     // Keeps a screen-space UI element locked on top of a 3D marker every frame
     // The element stays the same pixel size regardless of how far away the marker is
+    [ExcludeFromCodeCoverage] // Requires AR camera and 3D scene to function
     public class ScreenSpaceHotspotPositioner : MonoBehaviour
     {
         [Header("Refs")]

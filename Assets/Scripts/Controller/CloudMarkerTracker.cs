@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Vuforia;
 using ARMuseum.Model;
 using ARMuseum.View;
@@ -8,6 +9,7 @@ using ARMuseum.Service;
 
 namespace ARMuseum.Controller
 {
+    [ExcludeFromCodeCoverage] // Requires physical AR hardware (Vuforia camera tracking)
     // Main AR controller — listens to Vuforia Cloud Recognition events and drives the whole UI flow
     public class CloudMarkerTracker : MonoBehaviour
     {
@@ -300,7 +302,7 @@ namespace ARMuseum.Controller
         {
             if (LocalDatabase.Instance == null)
             {
-                Debug.LogError("[CloudMarkerTracker] LocalDatabase not initialized");
+                Debug.LogError("LocalDatabase not initialized");
                 return;
             }
 

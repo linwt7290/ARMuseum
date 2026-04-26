@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ARMuseum.UI
 {
+    [ExcludeFromCodeCoverage] // Custom UI graphic — purely visual rendering code
     // Custom MaskableGraphic that draws a rounded rectangle with a downward-pointing arrow at the bottom
     // Attach this to the PreviewCard background object instead of a plain Image
     //

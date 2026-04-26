@@ -3,11 +3,13 @@ using UnityEngine.Networking;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace ARMuseum.Service
 {
     // Singleton service that handles image loading with a cache-first strategy.
+    [ExcludeFromCodeCoverage] // Requires live network for image downloads
     // Checks LocalDatabase for cached images first; falls back to network download.
     // Callers receive each texture as soon as it's ready, plus a final completion callback.
     public class ImageCacheService : MonoBehaviour
@@ -61,7 +63,7 @@ namespace ARMuseum.Service
                     }
                     else
                     {
-                        Debug.Log($"[ImageCacheService] {i + 1}/{imageUrls.Count} loaded from cache");
+                        Debug.Log($"ImageCacheService {i + 1}/{imageUrls.Count} loaded from cache");
                     }
                 }
 
@@ -77,11 +79,11 @@ namespace ARMuseum.Service
                         {
                             texture = DownloadHandlerTexture.GetContent(request);
                             db?.SaveImageCache(targetId, i, request.downloadHandler.data);
-                            Debug.Log($"[ImageCacheService] {i + 1}/{imageUrls.Count} downloaded & cached");
+                            Debug.Log($"ImageCacheService {i + 1}/{imageUrls.Count} downloaded & cached");
                         }
                         else
                         {
-                            Debug.LogWarning($"[ImageCacheService] Failed to load image: {url}");
+                            Debug.LogWarning($"Failed to load image: {url}");
                         }
                     }
                 }

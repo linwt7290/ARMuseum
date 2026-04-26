@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using ARMuseum.Model;
 using ARMuseum.Service;
@@ -27,6 +28,7 @@ namespace ARMuseum.Controller
 
         // check if the cloud version is newer than our local copy
         // if yes, download the new data into the pending folder so the user can confirm before applying
+        [ExcludeFromCodeCoverage] // Requires live APIManager HTTP calls — covered in integration tests
         public void CheckAndPrepareUpdate(
             string targetId,
             string localUpdatedAt,

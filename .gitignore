@@ -1,6 +1,12 @@
 # Large package files
 Packages/*.tgz
 
+# Generated test coverage
+CodeCoverage/
+
+# Vuforia runtime-generated credential files
+QCAR/
+
 # Unity generated
 [Ll]ibrary/
 [Tt]emp/

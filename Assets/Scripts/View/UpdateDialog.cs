@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -7,6 +8,7 @@ using TMPro;
 namespace ARMuseum.View
 {
     // A small dialog that tells the user new content is available
+    [ExcludeFromCodeCoverage] // UI View layer — requires Unity scene and UI components
     // Two options: "Update Now" or "Later" — mounted as a child under the DetailPage Canvas
     public class UpdateDialog : MonoBehaviour
     {

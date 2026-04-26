@@ -2,11 +2,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ARMuseum.View
 {
     // Full-screen image viewer — tap the exhibit image to open, tap close to dismiss
     // CanvasGroup.blocksRaycasts automatically blocks interaction with the DetailPage behind it
+    [ExcludeFromCodeCoverage] // UI View layer — requires Unity scene and UI components
     public class ImageViewer : MonoBehaviour
     {
         [Header("Components")]

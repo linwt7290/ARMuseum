@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using TMPro;
 using ARMuseum.Model;
 using ARMuseum.Service;
@@ -10,6 +11,7 @@ using ARMuseum.Controller;
 
 namespace ARMuseum.View
 {
+    [ExcludeFromCodeCoverage] // UI View layer — requires Unity scene and UI components
     public class DetailPage : MonoBehaviour
     {
         [Header("Header")]
@@ -269,14 +271,14 @@ namespace ARMuseum.View
 
             // center
             if (centerImage != null)
-                centerImage.sprite = TextureToSprite(loadedTextures[index]);
+                SetImageTexture(centerImage, loadedTextures[index]);
             // left - hide if we're already at the first one
             bool hasLeft = index > 0;
             if (leftImage != null)
             {
                 leftImage.gameObject.SetActive(hasLeft);
                 if (hasLeft)
-                    leftImage.sprite = TextureToSprite(loadedTextures[index - 1]);
+                    SetImageTexture(leftImage, loadedTextures[index - 1]);
             }
             // right - hide if we're at the last one
             bool hasRight = index < loadedTextures.Count - 1;
@@ -284,12 +286,17 @@ namespace ARMuseum.View
             {
                 rightImage.gameObject.SetActive(hasRight);
                 if (hasRight)
-                    rightImage.sprite = TextureToSprite(loadedTextures[index + 1]);
+                    SetImageTexture(rightImage, loadedTextures[index + 1]);
             }
         }
         private Sprite TextureToSprite(Texture2D tex)
         {
             return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+        }
+        private void SetImageTexture(Image img, Texture2D tex)
+        {
+            img.sprite = TextureToSprite(tex);
+            img.preserveAspect = true;
         }
 
 
@@ -338,13 +345,13 @@ namespace ARMuseum.View
                 // jumping back to first: no left panel, center slides in from right
                 leftImage.gameObject.SetActive(false);
 
-                centerImage.sprite = TextureToSprite(loadedTextures[0]);
+                SetImageTexture(centerImage, loadedTextures[0]);
                 SetX(centerImage, posRight);
 
                 rightImage.gameObject.SetActive(hasNewRight);
                 if (hasNewRight)
                 {
-                    rightImage.sprite = TextureToSprite(loadedTextures[1]);
+                    SetImageTexture(rightImage, loadedTextures[1]);
                     SetX(rightImage, posRight * 2f);
                 }
             }
@@ -352,16 +359,16 @@ namespace ARMuseum.View
             {
                 // normal forward swipe, all 3 panels move together
                 leftImage.gameObject.SetActive(true);
-                leftImage.sprite = TextureToSprite(loadedTextures[currentImageIndex]);
+                SetImageTexture(leftImage, loadedTextures[currentImageIndex]);
                 SetX(leftImage, posCenter);
 
-                centerImage.sprite = TextureToSprite(loadedTextures[nextIndex]);
+                SetImageTexture(centerImage, loadedTextures[nextIndex]);
                 SetX(centerImage, posRight);
 
                 rightImage.gameObject.SetActive(hasNewRight);
                 if (hasNewRight)
                 {
-                    rightImage.sprite = TextureToSprite(loadedTextures[newRightIndex]);
+                    SetImageTexture(rightImage, loadedTextures[newRightIndex]);
                     SetX(rightImage, posRight * 2f);
                 }
             }
@@ -394,18 +401,18 @@ namespace ARMuseum.View
 
             // right panel: current center image, starts at center and slides right
             rightImage.gameObject.SetActive(true);
-            rightImage.sprite = TextureToSprite(loadedTextures[currentImageIndex]);
+            SetImageTexture(rightImage, loadedTextures[currentImageIndex]);
             SetX(rightImage, posCenter);
 
             // center panel: previous image, starts from left and slides to center
-            centerImage.sprite = TextureToSprite(loadedTextures[prevIndex]);
+            SetImageTexture(centerImage, loadedTextures[prevIndex]);
             SetX(centerImage, posLeft);
 
             // left panel: one more before that, slides in from off-screen (hidden if none)
             leftImage.gameObject.SetActive(hasNewLeft);
             if (hasNewLeft)
             {
-                leftImage.sprite = TextureToSprite(loadedTextures[newLeftIndex]);
+                SetImageTexture(leftImage, loadedTextures[newLeftIndex]);
                 SetX(leftImage, posLeft * 2f);
             }
 

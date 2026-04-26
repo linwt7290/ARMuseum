@@ -188,10 +188,15 @@ namespace ARMuseum.Controller
 
             switch (model.State)
             {
+                // No local exhibit data is available
                 case HotspotState.Gray:        view.ShowGrayState();        break;
+                //ready for access
                 case HotspotState.Green:       view.ShowGreenState();       break;
+                // Download failed
                 case HotspotState.Red:         view.ShowRedState();         break;
+                // In progress
                 case HotspotState.Downloading: view.ShowDownloadingState(); break;
+                // Marker is not currently visible
                 case HotspotState.Hidden:      view.Hide();                 break;
             }
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 using UnityEngine.Networking;
 using ARMuseum.Model;
@@ -7,6 +8,7 @@ using ARMuseum.Model;
 namespace ARMuseum.Service
 {
     // Singleton that handles all HTTP calls to the backend
+    [ExcludeFromCodeCoverage] // Requires live network and backend server
     public class APIManager : MonoBehaviour
     {
         public static APIManager Instance { get; private set; }

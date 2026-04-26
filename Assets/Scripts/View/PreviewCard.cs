@@ -1,15 +1,15 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Networking;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
+using System.Diagnostics.CodeAnalysis;
 using TMPro;
 using ARMuseum.Model;
 using ARMuseum.Service;
 
 namespace ARMuseum.View
 {
+    [ExcludeFromCodeCoverage] // UI View layer — requires Unity scene and UI components
     // Small card that pops up above the hotspot showing the exhibit title and image slideshow
     public class PreviewCard : MonoBehaviour
     {
@@ -64,7 +64,25 @@ namespace ARMuseum.View
             FadeIn();
 
             if (data.images != null && data.images.Count > 0)
-                StartCoroutine(LoadAllImages(data.targetId, data.images));
+            {
+                ClearTextures();
+                ImageCacheService.Instance.LoadImages(
+                    data.targetId,
+                    data.images,
+                    onEach: texture =>
+                    {
+                        loadedTextures.Add(texture);
+                        if (loadedTextures.Count == 1)
+                            ShowImageAtIndex(0);
+                        UpdateNavigationButtons();
+                    },
+                    onComplete: () =>
+                    {
+                        if (loadedTextures.Count > 1)
+                            StartAutoSlide();
+                    }
+                );
+            }
 
             Debug.Log($"[PreviewCard] Showing card: {data.title}");
         }
@@ -93,81 +111,6 @@ namespace ARMuseum.View
             Debug.Log("[PreviewCard] Hiding card");
         }
 
-        // Image loading
-
-        // load all images one by one — tries local cache first, then downloads from network
-        private IEnumerator LoadAllImages(string targetId, List<string> imageUrls)
-        {
-            ClearTextures();
-
-            var db = LocalDatabase.Instance;
-
-            for (int i = 0; i < imageUrls.Count; i++)
-            {
-                string url = imageUrls[i];
-                if (string.IsNullOrEmpty(url)) continue;
-
-                Texture2D texture = null;
-
-                // try local cache first
-                if (db != null && db.HasCachedImage(targetId, i))
-                {
-                    string cachePath = db.GetImageCachePath(targetId, i);
-                    byte[] fileData  = File.ReadAllBytes(cachePath);
-                    texture = new Texture2D(2, 2);
-                    if (!texture.LoadImage(fileData))
-                    {
-                        Destroy(texture);
-                        texture = null;
-                        Debug.LogWarning($"[PreviewCard] Cache corrupted, re-downloading: {url}");
-                    }
-                    else
-                    {
-                        Debug.Log($"[PreviewCard] Image {i + 1}/{imageUrls.Count} loaded from cache");
-                    }
-                }
-
-                // cache missed or corrupt — download from network
-                if (texture == null)
-                {
-                    using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(url))
-                    {
-                        request.timeout = 10;
-                        yield return request.SendWebRequest();
-
-                        if (request.result == UnityWebRequest.Result.Success)
-                        {
-                            texture = DownloadHandlerTexture.GetContent(request);
-
-                            if (db != null)
-                                db.SaveImageCache(targetId, i, request.downloadHandler.data);
-
-                            Debug.Log($"[PreviewCard] Image {i + 1}/{imageUrls.Count} downloaded & cached");
-                        }
-                        else
-                        {
-                            Debug.LogWarning($"[PreviewCard] Failed to load image: {url}");
-                        }
-                    }
-                }
-
-                if (texture != null)
-                {
-                    loadedTextures.Add(texture);
-
-                    // show the first image as soon as it arrives
-                    if (loadedTextures.Count == 1)
-                        ShowImageAtIndex(0);
-
-                    UpdateNavigationButtons();
-                }
-            }
-
-            // start auto-sliding once we have more than one image
-            if (loadedTextures.Count > 1)
-                StartAutoSlide();
-        }
-
         // Image switching
 
         // display the texture at the given index
@@ -177,11 +120,8 @@ namespace ARMuseum.View
 
             currentImageIndex = index;
             Texture2D tex = loadedTextures[currentImageIndex];
-            exhibitImage.sprite = Sprite.Create(
-                tex,
-                new Rect(0, 0, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f)
-            );
+            exhibitImage.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            exhibitImage.preserveAspect = true;
 
             UpdateNavigationButtons();
         }

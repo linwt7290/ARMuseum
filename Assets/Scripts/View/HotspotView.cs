@@ -32,6 +32,7 @@ namespace ARMuseum.View
 
         private Coroutine breathCoroutine;
         private Coroutine tooltipCoroutine;
+        private Coroutine progressCoroutine;
         private Vector3 originalScale;
         private bool isAnimating = false;
         private CanvasGroup tooltipCanvasGroup;
@@ -155,11 +156,20 @@ namespace ARMuseum.View
                 progressRing.gameObject.SetActive(true);
                 progressRing.fillAmount = 0f;
             }
+
+            if (progressCoroutine != null) StopCoroutine(progressCoroutine);
+            progressCoroutine = StartCoroutine(ProgressLoopCoroutine());
         }
 
         // hide the progress ring
         public void HideProgressRing()
         {
+            if (progressCoroutine != null)
+            {
+                StopCoroutine(progressCoroutine);
+                progressCoroutine = null;
+            }
+
             if (progressRing != null)
                 progressRing.gameObject.SetActive(false);
         }
@@ -169,6 +179,25 @@ namespace ARMuseum.View
         {
             if (progressRing != null)
                 progressRing.fillAmount = Mathf.Clamp01(progress);
+        }
+
+        private IEnumerator ProgressLoopCoroutine()
+        {
+            float duration = 1.5f;
+            WaitForSeconds pause = new(0.2f);
+            while (true)
+            {
+                float elapsed = 0f;
+                while (elapsed < duration)
+                {
+                    elapsed += Time.deltaTime;
+                    if (progressRing != null)
+                        progressRing.fillAmount = Mathf.Clamp01(elapsed / duration);
+                    yield return null;
+                }
+                yield return pause;
+                if (progressRing != null) progressRing.fillAmount = 0f;
+            }
         }
 
         // Breath animation
